@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maybach Quotation Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: hushed concierge; every rupee shown plainly, nothing to read twice.
+IDEA: a chauffeur's leather-bound rate folio: gold hairlines, the car presented, the bill on ivory paper.
+PICTURE: the chosen car's photo large, fading into black, its live total beside it in gold.
+COLOUR and TYPE: brand black #0b0a09, gold #d8b45a to #f3dc98, ivory paper #fbf8f1; Cinzel display, Inter text.
+LAYOUT: side switch on top; car rail; inputs left, car and total right; invoice paper below; one column on phones.
+*/
+:root{color-scheme:dark;--bg:#0b0a09;--p:#151310;--p2:#1c1914;--line:#352e20;--g:#d8b45a;--g2:#f3dc98;--ink:#f4efe4;--mute:#a99f86;--ok:#7fd49a;--bad:#ff8a7a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2a2212 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:Cinzel,Georgia,serif}
+h1{font:600 clamp(24px,3vw,34px)/1.1 Cinzel,Georgia,serif;margin:0;text-wrap:balance;background:linear-gradient(180deg,#fff7e2,#d8b45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:600 22px/1.2 Cinzel,Georgia,serif;margin:0 0 14px;color:var(--g2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}.brand svg{width:48px;height:38px;flex:none}
+.brand b{display:block;font:700 25px/1 Cinzel,serif;letter-spacing:.06em}.brand small{color:var(--g);font-size:13px;letter-spacing:.06em}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--g);border-radius:99px;padding:8px 16px;font-weight:600;color:var(--g2);text-decoration:none;white-space:nowrap;min-height:40px}
+.side{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:99px;background:#0f0d0a;margin:16px 0 8px}
+.side a{padding:8px 18px;border-radius:99px;text-decoration:none;color:var(--mute);font-weight:600;min-height:44px;display:flex;align-items:center}
+.side a[aria-current=page]{background:linear-gradient(180deg,#e6c56d,#b8922f);color:#17120a}
+.lede{color:var(--mute);max-width:66ch;margin:6px 0 0;font-size:14px}
+section{padding:18px 0}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;scrollbar-color:#4a3e22 transparent}
+.car{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:1px;flex:0 0 172px;scroll-snap-align:start;background:var(--p);border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.car{transition:transform .2s,border-color .2s}.car:hover{transform:translateY(-3px);border-color:#6b5a30}
+.car b{padding-right:20px}.car i{position:absolute;top:13px;right:12px;width:12px;height:12px;border-radius:50%;border:1px solid #6b5a30}.car b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.25;font-size:14px;height:2.5em}.car span{color:var(--mute);font-size:13px}
+.car em{font:normal 600 16px Cinzel,serif;color:var(--g2);display:block;margin-top:2px;white-space:nowrap}
+.car[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset,0 10px 30px rgba(216,180,90,.15)}
+.car:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.railbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.arrows{display:flex;gap:8px}.arrows button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--p);color:var(--g2);font-size:20px;cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:stretch}
+.card{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:18px;padding:22px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px}
+.f{margin-bottom:16px}
+input,select{width:100%;font:16px Inter,sans-serif;min-height:48px;padding:10px 14px;background:#0d0c0a;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.big input{font:600 22px Inter,sans-serif;min-height:58px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mg{border-top:1px dashed var(--line);margin-top:6px;padding-top:16px}
+.mg-only{display:none}body.manage .mg-only{display:block}body.manage .cl-only{display:none}
+.show{position:relative;overflow:hidden;padding:0}
+.mono{position:absolute;right:-30px;top:-20px;width:260px;height:200px;opacity:.07;pointer-events:none}
+.nm{position:relative;padding:24px 24px 0}.nm .kick{display:block;color:var(--g);font-size:12px;letter-spacing:.12em;margin-bottom:6px}
+.nm b{font:600 clamp(24px,3.2vw,34px)/1.1 Cinzel,serif;display:block}.nm #cmeta{color:var(--mute);font-size:14px}
+.show .body{position:relative;padding:14px 24px 24px}
+.total{font:700 clamp(40px,6.5vw,64px)/1 Cinzel,serif;color:var(--g2);white-space:nowrap;margin:8px 0 2px}
+.mute{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse}
+.lines td{padding:7px 0;border-bottom:1px solid #2a2419;font-size:15px}
+.lines tr.s td{border:0;padding-top:10px;font-weight:600}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.pk div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.pk b{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
+.pk .on{border-color:var(--g);background:#221c10}.pk .on b{color:var(--g2)}
+.verdict{margin-top:14px;border-radius:12px;padding:12px 14px;font-weight:600;display:none}
+.verdict.ok{display:block;background:#12291a;color:var(--ok);border:1px solid #2c5a3a}
+.verdict.bad{display:block;background:#2e1512;color:var(--bad);border:1px solid #6a2c25}
+.verdict.low{display:block;background:#2a2312;color:var(--g2);border:1px solid #5b4a22}
+/* invoice paper */
+.paper{background:#fbf8f1;color:#1d1a14;border-radius:4px;padding:clamp(20px,4vw,48px);box-shadow:0 30px 80px rgba(0,0,0,.6);border-top:6px solid var(--g);max-width:900px;margin:0 auto}
+.paper .mute{color:#6d6553}
+.lh{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #dccfb0;padding-bottom:16px}
+.lh .brand b{color:#1d1a14}.lh .brand small{color:#9a7a2c}
+.doc{text-align:right}.doc .serif{font-size:28px;letter-spacing:.14em}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:20px 0;align-items:start}
+.meta h3{margin:0 0 4px;font:600 12px Inter,sans-serif;color:#9a7a2c;letter-spacing:.05em}
+.meta p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.items th{font:500 12px Inter,sans-serif;color:#6d6553;text-align:left;}.items th.num{text-align:right}.items th{border-bottom:1.5px solid #1d1a14;padding:8px 0}
+.items td{border-bottom:1px solid #e9e0cb;padding:10px 0;font-size:15px}
+.items .neg{color:#8a2b1f}
+.tot{margin-left:auto;width:min(340px,100%);margin-top:12px}.tot td{padding:5px 0;font-size:15px}
+.tot .t td{border-top:1.5px solid #1d1a14;padding-top:12px;font:700 26px Cinzel,serif}
+.tot .d td{font-weight:600;color:#7a5b12}
+.terms{border-top:1px solid #dccfb0;margin-top:18px;padding-top:12px;font-size:13px;color:#4a4436}
+.stamp{display:inline-block;border:2px solid #2f7a4a;color:#2f7a4a;border-radius:6px;padding:2px 10px;font:700 13px Inter,sans-serif;letter-spacing:.08em;transform:rotate(-4deg)}
+details.cust{max-width:900px;margin:0 auto 16px}
+details.cust summary{cursor:pointer;color:var(--g2);font-weight:600;min-height:44px;display:flex;align-items:center}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+button.act{min-height:46px;padding:10px 20px;border-radius:99px;border:1px solid var(--g);background:linear-gradient(180deg,#e6c56d,#b8922f);color:#17120a;font:600 15px Inter,sans-serif;cursor:pointer}
+button.ghost,a.ghost{background:transparent;color:var(--g2)}
+a.act{text-decoration:none;display:inline-flex;align-items:center}
+.goldline{display:flex;align-items:center;gap:14px;justify-content:center;text-align:center}
+.goldline::before,.goldline::after{content:"";height:1px;flex:1;max-width:160px;background:linear-gradient(90deg,transparent,var(--g))}
+.goldline::after{background:linear-gradient(270deg,transparent,var(--g))}
+.frame{position:relative;border-radius:20px;padding:1px;background:linear-gradient(140deg,#f3dc98,#5c4a1f 35%,#2a2416 60%,#d8b45a)}
+.frame>.card{border:0;border-radius:19px;height:100%}
+.tiers{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 16px}
+.tiers button{min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer}
+.tiers button[aria-pressed=true]{border-color:var(--g);color:var(--g2);background:#1f1a10}
+.svc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;margin-top:36px;text-align:center}
+.svc div{display:grid;justify-items:center;gap:8px;color:var(--ink);font:500 13px Cinzel,serif;letter-spacing:.06em}
+.svc svg{width:34px;height:34px;stroke:var(--g);fill:none;stroke-width:1.6}
+@media(max-width:600px){.svc{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}}
+footer{border-top:0;color:var(--mute);font-size:14px;padding:24px 0;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:#17120a;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.doc{text-align:left}.pk{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.toast,.car{transition:none}.car:hover{transform:none}}
+@media(max-width:600px){header .pill:first-child{display:none}.top{flex-wrap:nowrap}.brand b{font-size:21px}.tiers{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;width:100%}.tiers button{flex:none}.arrows{display:none}.car{flex-basis:160px}.brand small{white-space:nowrap;font-size:11px}header .pill{padding:6px 12px;font-size:14px;min-height:36px}.brand svg{width:38px;height:30px}.side{margin-top:12px}.lede{display:none}}
+</style></head><body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 52 40" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc98"/><stop offset="1" stop-color="#b8922f"/></linearGradient></defs><path d="M4 36 L14 10 L26 28 L38 10 L48 36" fill="none" stroke="url(#gg)" stroke-width="4" stroke-linejoin="round"/><path d="M19 8 L22 2 L26 6 L30 2 L33 8 Z" fill="url(#gg)"/></svg>
+    <div><b>MAYBACH</b><small>LUXURY CAR RENTAL</small></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="pill" href="https://maybachrental.com">maybachrental.com</a><span class="pill" id="ph"></span></div>
+</div></header>
+
+<main class="wrap">
+  <div style="text-align:center"><nav class="side" aria-label="View"><a href="#manage">Management</a><a href="#check">Client check</a></nav>
+  <h1 id="title" class="goldline">Quotation calculator</h1>
+  <p class="lede" id="lede" style="margin:10px auto 0"></p></div>
+
+  <section aria-label="Choose a car" style="padding-top:12px">
+    <div class="railbar"><div class="tiers" id="tiers" style="margin:0;justify-content:flex-start"></div><div class="arrows"><button type="button" id="prev" aria-label="Previous cars">‹</button><button type="button" id="next" aria-label="Next cars">›</button></div></div>    <div class="rail" id="rail"></div>
+  </section>
+
+  <section class="main" style="padding-top:4px">
+    <div class="frame"><form class="card" id="f" onsubmit="return false" autocomplete="off">
+      <div class="r2 big"><div class="f"><label for="hrs">Hours used</label><input id="hrs" type="number" min="1" step="0.5" inputmode="decimal" value="8"></div>
+        <div class="f"><label for="km">Km travelled</label><input id="km" type="number" min="0" step="5" inputmode="numeric" value="80"></div></div>
+      <div class="f"><label for="deco">Decoration</label><select id="deco"></select></div>
+      <div class="f"><label for="adv">Advance paid ₹</label><input id="adv" type="number" min="0" step="500" inputmode="numeric" value="0"></div>
+      <div class="f cl-only"><label for="billed">Amount on your bill ₹ <span style="opacity:.7">(to check it)</span></label><input id="billed" type="number" min="0" step="100" inputmode="numeric" placeholder="e.g. 9800"></div>
+      <div class="mg mg-only">
+        <div class="r2"><div class="f"><label for="decop">Decoration charge ₹</label><input id="decop" type="number" min="0" step="500" value="2000"></div>
+          <div class="f"><label for="pkg">Package</label><select id="pkg"><option value="">Best value (auto)</option></select></div></div>
+        <div class="r2"><div class="f"><label for="disc">Discount ₹</label><input id="disc" type="number" min="0" step="100" value="0"></div>
+          <div class="f"><label for="toll">Toll / parking ₹</label><input id="toll" type="number" min="0" step="50" value="0"></div></div>
+        <div class="f"><label for="doct">Document</label><select id="doct"><option>Quotation</option><option>Invoice</option></select></div>
+      </div>
+    </form></div>
+    <div class="frame"><div class="card show" aria-live="polite">
+      <svg class="mono" viewBox="0 0 52 40" aria-hidden="true"><path d="M4 36 L14 10 L26 28 L38 10 L48 36" fill="none" stroke="#d8b45a" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 8 L22 2 L26 6 L30 2 L33 8 Z" fill="#d8b45a"/></svg>
+      <div class="nm"><span class="kick">Selected car</span><b id="cname"></b><span id="cmeta"></span></div>
+      <div class="body">
+        <div class="mute" id="tlabel">Total</div>
+        <div class="total" id="total"></div>
+        <div class="mute" id="bal"></div>
+        <table class="lines" style="margin-top:12px"><tbody id="lines"></tbody></table>
+        <div class="pk" id="pk"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2 class="goldline" id="invh">Final quotation</h2>
+    <details class="cust mg-only"><summary>Add customer details (optional)</summary>
+      <div class="card"><div class="r2"><div class="f"><label for="cust">Customer name</label><input id="cust"></div><div class="f"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel"></div></div>
+      <div class="r2"><div class="f"><label for="date">Date</label><input id="date" type="date"></div><div class="f"><label for="loc">Pickup</label><input id="loc"></div></div></div>
+    </details>
+    <article class="paper" id="paper">
+      <div class="lh">
+        <div class="brand"><svg viewBox="0 0 52 40" aria-hidden="true"><path d="M4 36 L14 10 L26 28 L38 10 L48 36" fill="none" stroke="#b8922f" stroke-width="4" stroke-linejoin="round"/><path d="M19 8 L22 2 L26 6 L30 2 L33 8 Z" fill="#b8922f"/></svg><div><b>MAYBACH</b><small>Luxury car rental</small></div></div>
+        <div class="doc"><div class="serif" id="dtitle">QUOTATION</div><div class="mute" id="dno"></div><div class="mute" id="ddate"></div></div>
+      </div>
+      <div class="meta">
+        <div><h3>Car</h3><p id="pcar"></p><h3>Usage</h3><p id="puse"></p></div>
+        <div><h3>Billed to</h3><p id="pcust"></p><h3>Package</h3><p id="ppkg"></p></div>
+      </div>
+      <table class="items"><thead><tr><th>Description</th><th class="num">Amount</th></tr></thead><tbody id="items"></tbody></table>
+      <table class="tot"><tbody id="tot"></tbody></table>
+      <div class="terms" id="terms"></div>
+    </article>
+    <div class="acts"><button class="act" id="copy" type="button">Copy</button><a class="act ghost pill" id="wa" href="#">Send on WhatsApp</a><button class="act ghost" id="new" type="button">Start over</button></div>
+  </section>
+<div class="svc" aria-label="Services">
+  <div><svg viewBox="0 0 34 34"><circle cx="12" cy="20" r="8"/><circle cx="22" cy="20" r="8"/><path d="M13 8l4-4 4 4"/></svg>Weddings</div>
+  <div><svg viewBox="0 0 34 34"><rect x="5" y="8" width="24" height="21" rx="2"/><path d="M5 14h24M11 5v6M23 5v6M17 17l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/></svg>Special occasions</div>
+  <div><svg viewBox="0 0 34 34"><path d="M4 20l26-10-4 6-14 6-4 6-1-5z"/><path d="M14 16l-6-6h4l8 4"/></svg>Airport transfers</div>
+  <div><svg viewBox="0 0 34 34"><rect x="8" y="5" width="18" height="25"/><path d="M12 10h3M19 10h3M12 15h3M19 15h3M12 20h3M19 20h3M15 30v-5h4v5"/></svg>Corporate events</div>
+  <div><svg viewBox="0 0 34 34"><path d="M17 31s-9-9.5-9-16a9 9 0 0118 0c0 6.5-9 16-9 16z"/><circle cx="17" cy="15" r="3.2"/></svg>Mumbai and surroundings</div>
+</div>
+</main>
+<footer><div class="wrap">Maybach Luxury Car Rental · weddings, special occasions, airport transfers and corporate events across Mumbai and surroundings. Prices from our published rate card.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const M=window.MAYBACH,$=id=>document.getElementById(id),inr=M.inr,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DECO=['No decoration','White pink net','Pink and white','White green','Pink flow net','White yellow','White golden','Maroon golden','Red and white','White lilac','Birthday decoration','Custom decoration'];
+const sw=c=>/black/i.test(c)?'#111':/red/i.test(c)?'#b3202a':'#f4f1ea';
+let sel=13,no='',tier=0;
+const TIERS=[['All cars',0],['From ₹7,000',7000],['From ₹12,000',12000],['From ₹15,000',15000],['From ₹20,000',20000]];
+$('tiers').innerHTML=TIERS.map(([l,v])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+$('tiers').onclick=e=>{const b=e.target.closest('button');if(!b)return;tier=+b.dataset.v;render();$('rail').scrollLeft=0};
+$('ph').textContent=M.phoneText;
+$('deco').innerHTML=DECO.map(d=>`<option>${d}</option>`).join('');
+M.packages.forEach(p=>$('pkg').insertAdjacentHTML('beforeend',`<option value="${p.key}">${p.label}</option>`));
+const F=['hrs','km','deco','adv','billed','decop','pkg','disc','toll','doct','cust','phone','date','loc'];
+const n=id=>Math.max(0,+$(id).value||0);
+const newNo=()=>{const d=new Date();return 'MR-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000)};
+const fd=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+try{const s=JSON.parse(localStorage.getItem('mb-q2')||'{}');F.forEach(k=>{if(s[k]!=null&&k!=='hrs'&&k!=='km'&&k!=='billed')$(k).value=s[k]});if(s.sel)sel=s.sel;no=s.no||''}catch(e){}
+if(!no)no=newNo();
+const mode=()=>location.hash==='#check'?'check':'manage';
+
+function compute(){
+  const car=M.cars.find(c=>c.id===sel),man=mode()==='manage';
+  const q=M.quote(car,n('hrs'),n('km'),man?$('pkg').value:''),p=q.pick;
+  const hasDeco=$('deco').value!=='No decoration',deco=hasDeco?n('decop'):0;
+  const disc=man?Math.min(n('disc'),p.total):0,toll=man?n('toll'):0;
+  const sub=p.total-disc+deco+toll,gst=0,total=sub,adv=Math.min(n('adv'),total);
+  const L=[[`${p.pkg.label} package`,p.base]];
+  if(p.eh)L.push([`Extra hours · ${p.eh} × ${inr(car.xh)}`,p.hc]);
+  if(p.ek)L.push([`Extra km · ${p.ek} × ${inr(car.xk)}`,p.kc]);
+  if(hasDeco)L.push([`Decoration · ${$('deco').value}`,deco]);
+  if(toll)L.push(['Toll and parking',toll]);
+  if(disc)L.push(['Discount',-disc]);
+  return{car,q,p,L,sub,gst,total,adv,bal:total-adv,man};
+}
+const money=v=>(v<0?'− ':'')+inr(Math.abs(v));
+
+function render(){
+  const m=mode(),R=compute(),{car,q,p}=R;
+  document.body.classList.toggle('manage',m==='manage');
+  document.querySelectorAll('.side a').forEach(a=>a.getAttribute('href')==='#'+m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('title').textContent=m==='manage'?'Quotation calculator':'Check your charges';
+  $('lede').textContent=m==='manage'?'Pick the car and enter the hours, km, decoration and advance. Everything else is priced from our rate card, and the final document is ready below.':'Pick the car you travelled in and enter the hours and km from your trip. You’ll see exactly how your bill should add up, and you can check it against the amount you were charged.';
+  const dk=$('deco').value!=='No decoration'?n('decop'):0;document.querySelectorAll('#tiers button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===tier));$('rail').innerHTML=M.cars.filter(c=>!tier||c.p8===tier).map(c=>{const t=M.quote(c,n('hrs'),n('km')).best.total+dk;return`<button type="button" class="car" data-id="${c.id}" aria-pressed="${c.id===sel}"><i style="background:${sw(c.colour)}"></i><b>${esc(c.name)}</b><span>${esc(c.colour)} · seats ${c.seats}</span><em>${inr(t)}</em></button>`}).join('');
+  $('cname').textContent=car.name;$('cmeta').textContent=`${car.colour} · seats ${car.seats} · extra ${inr(car.xh)}/hr, ${inr(car.xk)}/km`;
+  $('total').textContent=inr(R.total);
+  $('bal').textContent=R.adv?`Advance ${inr(R.adv)} · balance ${inr(R.bal)}`:`${n('hrs')} hrs · ${n('km')} km`;
+  $('lines').innerHTML=R.L.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="num">${money(b)}</td></tr>`).join('')+(R.gst?`<tr><td>GST</td><td class="num">${inr(R.gst)}</td></tr>`:'')+(R.adv?`<tr><td>Advance paid</td><td class="num">− ${inr(R.adv)}</td></tr><tr class="s"><td>Balance due</td><td class="num">${inr(R.bal)}</td></tr>`:`<tr class="s"><td>Total</td><td class="num">${inr(R.total)}</td></tr>`);
+  $('pk').innerHTML=q.opts.map(o=>`<div class="${o===p?'on':''}">${o.pkg.label}<b>${inr(o.total+dk)}</b>${o===q.best?'Best value':'+'+inr(o.total-q.best.total)}</div>`).join('');
+  const v=$('verdict'),b=+$('billed').value;
+  if(m==='check'&&b>0){const d=Math.round(b-R.total);v.className='verdict '+(Math.abs(d)<1?'ok':d>0?'bad':'low');
+    v.textContent=Math.abs(d)<1?`Your bill of ${inr(b)} matches our rate card.`:d>0?`Your bill is ${inr(d)} more than the rate card total of ${inr(R.total)}. Tolls, parking or an agreed extra may explain it. Ask us if you're unsure.`:`Your bill is ${inr(-d)} less than the rate card total of ${inr(R.total)}, so a discount has been applied.`}else v.className='verdict';
+  // paper
+  const doc=m==='manage'?$('doct').value:'Charge summary',today=new Date();
+  $('invh').textContent=m==='manage'?`Final ${doc.toLowerCase()}`:'Your charge summary';
+  $('dtitle').textContent=doc.toUpperCase();$('dno').textContent=no;$('ddate').textContent='Issued '+fd(today);
+
+  $('pcar').innerHTML=`${esc(car.name)}<br><span class="mute">${esc(car.colour)} · seats ${car.seats}</span>`;
+  $('puse').innerHTML=`${n('hrs')} hrs · ${n('km')} km${$('date').value&&m==='manage'?'<br><span class="mute">'+fd(new Date($('date').value+'T00:00'))+'</span>':''}`;
+  $('pcust').innerHTML=m==='manage'&&$('cust').value?`${esc($('cust').value)}<br><span class="mute">${esc($('phone').value)}${$('loc').value?' · '+esc($('loc').value):''}</span>`:'<span class="mute">Valued guest</span>';
+  $('ppkg').innerHTML=`${p.pkg.label}<br><span class="mute">${p===q.best?'Best value for this trip':'Selected package'}</span>`;
+  $('items').innerHTML=R.L.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="num${b<0?' neg':''}">${money(b)}</td></tr>`).join('');
+  $('tot').innerHTML=`<tr><td>Subtotal</td><td class="num">${inr(R.sub)}</td></tr>`+(R.gst?`<tr><td>GST</td><td class="num">${inr(R.gst)}</td></tr>`:'')+`<tr class="t"><td>Total</td><td class="num">${inr(R.total)}</td></tr>`+(R.adv?`<tr><td>Advance received</td><td class="num">− ${inr(R.adv)}</td></tr><tr class="d"><td>Balance due</td><td class="num">${inr(R.bal)}</td></tr>`:'');
+  $('terms').innerHTML=`Extra hours are charged at ${inr(car.xh)} per started hour and extra km at ${inr(car.xk)} per km beyond the package. ${esc(M.site)} · ${esc(M.phoneText)}`+(R.adv&&!R.bal?' &nbsp; <span class="stamp">PAID IN FULL</span>':'');
+  const txt=[[`*MAYBACH LUXURY CAR RENTAL — ${doc.toUpperCase()}*`,`No: ${no} · ${fd(today)}`].join('\n'),
+    [m==='manage'&&$('cust').value&&`Billed to: ${$('cust').value}`,`Car: ${car.name} ${car.colour}`,`Usage: ${n('hrs')} hrs / ${n('km')} km`].filter(Boolean).join('\n'),
+    [...R.L.map(([a,b])=>`${a}: ${money(b)}`),`Subtotal: ${inr(R.sub)}`,R.gst&&`GST: ${inr(R.gst)}`,`*Total: ${inr(R.total)}*`,R.adv&&`Advance received: ${inr(R.adv)}`,R.adv&&`*Balance due: ${inr(R.bal)}*`].filter(Boolean).join('\n'),
+    `${M.site} · ${M.phoneText}`].join('\n\n');
+  $('copy').dataset.t=txt;
+  let ph=m==='manage'?$('phone').value.replace(/\D/g,''):M.phone;if(ph.length===10)ph='91'+ph;
+  $('wa').href=`https://wa.me/${ph}?text=${encodeURIComponent(m==='check'?'Hi, I checked my bill on your calculator:\n\n'+txt:txt)}`;
+  $('wa').textContent=m==='check'?'Ask us on WhatsApp':'Send on WhatsApp';
+  try{const s={sel,no};F.forEach(k=>s[k]=$(k).value);localStorage.setItem('mb-q2',JSON.stringify(s))}catch(e){}
+}
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
+$('rail').onclick=e=>{const b=e.target.closest('.car');if(!b)return;sel=+b.dataset.id;const x=$('rail').scrollLeft;render();$('rail').scrollLeft=x};
+const step=d=>$('rail').scrollBy({left:d*$('rail').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('rail').onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('copy').dataset.t);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}};
+$('new').onclick=()=>{$('hrs').value=8;$('km').value=80;$('deco').value='No decoration';['adv','disc','toll'].forEach(k=>$(k).value=0);['billed','cust','phone','date','loc'].forEach(k=>$(k).value='');$('pkg').value='';no=newNo();render();toast('New '+$('doct').value.toLowerCase()+' '+no)};
+F.forEach(id=>$(id).addEventListener('input',render));
+addEventListener('hashchange',render);
+render();
+requestAnimationFrame(()=>{const b=$('rail').querySelector('[aria-pressed=true]');if(b)$('rail').scrollLeft=b.offsetLeft-$('rail').offsetLeft-8});
+}
+</script>
+</body></html>
